@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>repodoc — AI Documentation Generator for Code Repositories</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --black: #171717;
+      --white: #ffffff;
+      --gray-600: #4d4d4d;
+      --gray-500: #666666;
+      --gray-400: #808080;
+      --gray-100: #ebebeb;
+      --gray-50: #fafafa;
+      --link-blue: #0072f5;
+      --develop-blue: #0a72ef;
+      --preview-pink: #de1d8d;
+      --ship-red: #ff5b4f;
+      --focus-blue: hsla(212, 100%, 48%, 1);
+      --border-shadow: rgba(0,0,0,0.08) 0px 0px 0px 1px;
+      --card-shadow: rgba(0,0,0,0.08) 0px 0px 0px 1px, rgba(0,0,0,0.04) 0px 2px 2px, var(--gray-50) 0px 0px 0px 1px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Geist', system-ui, -apple-system, sans-serif;
+      color: var(--black);
+      background: var(--white);
+      -webkit-font-smoothing: antialiased;
+      font-variant-ligatures: common-ligatures;
+    }
+    
+    /* Nav */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--white);
+      box-shadow: var(--border-shadow);
+      padding: 0 32px;
+    }
+    .nav-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 56px;
+    }
+    .nav-logo { font-size: 18px; font-weight: 600; font-family: 'Geist Mono', monospace; color: var(--black); }
+    .nav-links { display: flex; gap: 24px; align-items: center; }
+    .nav-links a { font-size: 14px; font-weight: 500; color: var(--gray-500); text-decoration: none; }
+    .nav-links a:hover { color: var(--black); }
+    .btn-nav {
+      background: var(--black); color: var(--white);
+      padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 500;
+      text-decoration: none; border: none; cursor: pointer;
+    }
+    
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 120px 32px 80px;
+      max-width: 800px; margin: 0 auto;
+    }
+    .hero-badge {
+      display: inline-block; background: #ebf5ff; color: #0068d6;
+      padding: 4px 12px; border-radius: 9999px; font-size: 12px; font-weight: 500;
+      margin-bottom: 24px;
+    }
+    .hero h1 {
+      font-size: 48px; font-weight: 600; line-height: 1.00;
+      letter-spacing: -2.4px; margin-bottom: 24px;
+    }
+    .hero p {
+      font-size: 20px; font-weight: 400; line-height: 1.80;
+      color: var(--gray-600); margin-bottom: 40px;
+    }
+    .hero-cta {
+      display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+    }
+    .btn-primary {
+      background: var(--black); color: var(--white);
+      padding: 12px 28px; border-radius: 6px; font-size: 14px; font-weight: 500;
+      text-decoration: none; cursor: pointer; border: none;
+      transition: opacity 0.15s;
+    }
+    .btn-primary:hover { opacity: 0.85; }
+    .btn-ghost {
+      background: var(--white); color: var(--black);
+      padding: 12px 28px; border-radius: 6px; font-size: 14px; font-weight: 500;
+      text-decoration: none; cursor: pointer; border: none;
+      box-shadow: var(--border-shadow); transition: box-shadow 0.15s;
+    }
+    .btn-ghost:hover { box-shadow: rgba(0,0,0,0.12) 0px 0px 0px 1px; }
+    
+    /* Terminal demo */
+    .demo-section {
+      max-width: 800px; margin: 0 auto 100px;
+      padding: 0 32px;
+    }
+    .terminal {
+      background: var(--black); color: var(--white);
+      border-radius: 12px; padding: 24px 28px; overflow-x: auto;
+      font-family: 'Geist Mono', monospace; font-size: 13px; line-height: 1.8;
+      box-shadow: var(--card-shadow);
+    }
+    .terminal .prompt { color: #0a72ef; }
+    .terminal .cmd { color: var(--white); }
+    .terminal .output { color: #808080; }
+    .terminal .success { color: #22c55e; }
+    
+    /* Features */
+    .features {
+      max-width: 1200px; margin: 0 auto 120px;
+      padding: 0 32px;
+    }
+    .features h2 {
+      font-size: 40px; font-weight: 600; letter-spacing: -2.4px;
+      text-align: center; margin-bottom: 16px;
+    }
+    .features-sub { text-align: center; color: var(--gray-600); font-size: 18px; margin-bottom: 64px; }
+    .features-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+    }
+    .feature-card {
+      background: var(--white); border-radius: 8px; padding: 32px;
+      box-shadow: var(--card-shadow);
+    }
+    .feature-card .emoji { font-size: 32px; margin-bottom: 16px; }
+    .feature-card h3 {
+      font-size: 24px; font-weight: 600; letter-spacing: -0.96px; margin-bottom: 12px;
+    }
+    .feature-card p { font-size: 16px; color: var(--gray-600); line-height: 1.5; }
+    
+    /* Workflow / Pipeline */
+    .workflow {
+      max-width: 1000px; margin: 0 auto 120px;
+      padding: 0 32px; text-align: center;
+    }
+    .workflow h2 {
+      font-size: 40px; font-weight: 600; letter-spacing: -2.4px; margin-bottom: 48px;
+    }
+    .pipeline {
+      display: flex; justify-content: center; align-items: flex-start; gap: 24px;
+    }
+    .pipe-step {
+      flex: 1; max-width: 260px;
+      padding: 32px 24px; border-radius: 12px;
+      box-shadow: var(--card-shadow);
+    }
+    .pipe-step .label {
+      font-family: 'Geist Mono', monospace; font-size: 14px; font-weight: 500;
+      text-transform: uppercase; margin-bottom: 12px;
+    }
+    .pipe-step .title { font-size: 24px; font-weight: 600; letter-spacing: -0.96px; margin-bottom: 8px; }
+    .pipe-step .desc { font-size: 16px; color: var(--gray-600); }
+    .pipe-step.dev .label { color: var(--develop-blue); }
+    .pipe-step.scan .label { color: var(--preview-pink); }
+    .pipe-step.build .label { color: var(--ship-red); }
+    .pipe-arrow {
+      display: flex; align-items: center; padding-top: 48px;
+      font-size: 24px; color: var(--gray-400);
+    }
+    
+    /* Pricing */
+    .pricing {
+      max-width: 600px; margin: 0 auto 120px;
+      padding: 0 32px; text-align: center;
+    }
+    .pricing h2 {
+      font-size: 40px; font-weight: 600; letter-spacing: -2.4px; margin-bottom: 48px;
+    }
+    .price-card {
+      background: var(--white); border-radius: 12px; padding: 48px;
+      box-shadow: var(--card-shadow);
+    }
+    .price-amount { font-size: 64px; font-weight: 600; letter-spacing: -2px; margin: 16px 0; }
+    .price-amount span { font-size: 20px; color: var(--gray-500); font-weight: 400; }
+    .price-features { list-style: none; text-align: left; margin: 32px 0; }
+    .price-features li { font-size: 16px; color: var(--gray-600); padding: 8px 0; }
+    .price-features li::before { content: '✓ '; color: var(--develop-blue); font-weight: 600; }
+    
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--gray-100);
+      padding: 60px 32px;
+    }
+    .footer-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; justify-content: space-between;
+      font-size: 14px; color: var(--gray-500);
+    }
+    
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 36px; letter-spacing: -1.44px; }
+      .features-grid { grid-template-columns: 1fr; }
+      .pipeline { flex-direction: column; align-items: center; }
+      .pipe-arrow { transform: rotate(90deg); padding: 16px 0; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-inner">
+      <div class="nav-logo">repodoc</div>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#workflow">How It Works</a>
+        <a href="#pricing">Pricing</a>
+        <a href="https://github.com/DeepXnX/repodoc" class="btn-nav">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-badge">v0.1.0 · Just Launched</div>
+    <h1>Generate Beautiful Documentation<br>From Your Codebase</h1>
+    <p>repodoc scans your repository, extracts docstrings, detects frameworks, and generates README, API docs, and HTML documentation — all from the terminal.</p>
+    <div class="hero-cta">
+      <a href="#pricing" class="btn-primary">Buy Now — $9.99</a>
+      <a href="#demo" class="btn-ghost">View Demo ↓</a>
+    </div>
+  </section>
+
+  <section class="demo-section" id="demo">
+    <div class="terminal">
+      <span class="prompt">$</span> <span class="cmd">pip install repodoc</span><br>
+      <span class="output">Successfully installed repodoc-0.1.0</span><br><br>
+      <span class="prompt">$</span> <span class="cmd">repodoc init</span><br>
+      <span class="output">Scanning /project...</span><br>
+      <span class="success">✓ Generated README.md</span><br>
+      <span class="success">✓ Generated ARCHITECTURE.md</span><br>
+      <span class="success">✓ Generated CONTRIBUTING.md</span><br><br>
+      <span class="prompt">$</span> <span class="cmd">repodoc scan</span><br>
+      <span class="output">Extracting API from 126 Python files...</span><br>
+      <span class="success">✓ 55 classes, 411 functions documented</span><br>
+      <span class="success">✓ Output: docs/API.md</span><br><br>
+      <span class="prompt">$</span> <span class="cmd">repodoc build</span><br>
+      <span class="output">Building HTML documentation site...</span><br>
+      <span class="success">✓ Built site/index.html</span>
+    </div>
+  </section>
+
+  <section class="features" id="features">
+    <h2>Everything You Need</h2>
+    <p class="features-sub">No more manually writing README files or API docs.</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="emoji">🔍</div>
+        <h3>Smart Detection</h3>
+        <p>Auto-detects project language, frameworks (FastAPI, Django, React, etc.), and package managers from your repository structure.</p>
+      </div>
+      <div class="feature-card">
+        <div class="emoji">📄</div>
+        <h3>Instant Docs</h3>
+        <p>Generate README.md, ARCHITECTURE.md, and CONTRIBUTING.md with one command. Customizable via .repodoc.yml.</p>
+      </div>
+      <div class="feature-card">
+        <div class="emoji">🐍</div>
+        <h3>API Extraction</h3>
+        <p>Scan Python files, extract docstrings and type hints, and generate comprehensive API documentation automatically.</p>
+      </div>
+      <div class="feature-card">
+        <div class="emoji">🌐</div>
+        <h3>HTML Build</h3>
+        <p>Convert all markdown docs into a single, deployable HTML documentation site. Ready for GitHub Pages.</p>
+      </div>
+      <div class="feature-card">
+        <div class="emoji">🎨</div>
+        <h3>Beautiful Output</h3>
+        <p>Rich terminal UI with colored tables and panels. Professional documentation that looks great out of the box.</p>
+      </div>
+      <div class="feature-card">
+        <div class="emoji">⚙️</div>
+        <h3>Configurable</h3>
+        <p>Customize every aspect with .repodoc.yml — exclude paths, change output directories, and more.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="workflow" id="workflow">
+    <h2>Three Commands, Complete Documentation</h2>
+    <div class="pipeline">
+      <div class="pipe-step dev">
+        <div class="label">Develop</div>
+        <div class="title">repodoc init</div>
+        <div class="desc">Scan your repo and generate README, Architecture, and Contributing docs from your codebase structure.</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step scan">
+        <div class="label">Preview</div>
+        <div class="title">repodoc scan</div>
+        <div class="desc">Extract every docstring, type hint, class, and function into API documentation.</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step build">
+        <div class="label">Ship</div>
+        <div class="title">repodoc build</div>
+        <div class="desc">Build a deployable HTML documentation site from all your generated markdown files.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pricing" id="pricing">
+    <h2>Simple Pricing</h2>
+    <div class="price-card">
+      <div style="color: var(--develop-blue); font-family: 'Geist Mono', monospace; font-size: 14px; font-weight: 500; text-transform: uppercase;">One-Time Purchase</div>
+      <div class="price-amount">$9<span>.99</span></div>
+      <ul class="price-features">
+        <li>Lifetime access — no subscriptions</li>
+        <li>All three commands: init, scan, build</li>
+        <li>Unlimited repositories and projects</li>
+        <li>Free updates for life</li>
+        <li>Python 3.9+ support</li>
+        <li>MIT Licensed — use it anywhere</li>
+      </ul>
+      <a href="https://gumroad.com/l/repodoc" class="btn-primary" style="display: block; text-align: center;">Buy Now on Gumroad</a>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-inner">
+      <div>repodoc — AI Documentation Generator</div>
+      <div>© 2026 DeepXnX · MIT License</div>
+    </div>
+  </footer>
+</body>
+</html>
